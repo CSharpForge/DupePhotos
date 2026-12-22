@@ -103,3 +103,7 @@ To omit debug symbol files from the publish folder:
 ```bash
 dotnet publish src/DupePhotos.App/DupePhotos.App.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -p:DebugSymbols=false -o artifacts/publish/win-x64
 ```
+
+## License
+
+[MIT](LICENSE). Free and open source.
