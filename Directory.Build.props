@@ -1,0 +1,9 @@
+<Project>
+
+  <PropertyGroup>
+    <!-- Community key for ImageSharp, valid only for DupePhotos.Core and DupePhotos.Core.Tests.
+         Six Labors allows committing it. Expires 2028-03-21; renew at https://licensing.sixlabors.com -->
+    <SixLaborsLicenseFile>$(MSBuildThisFileDirectory)sixlabors.lic</SixLaborsLicenseFile>
+  </PropertyGroup>
+
+</Project>
