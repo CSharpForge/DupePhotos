@@ -1,8 +1,236 @@
 <Application
     x:Class="DupePhotos.App.App"
     xmlns="https://github.com/avaloniaui"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    RequestedThemeVariant="Default">
+
+    <!-- Light and dark colors follow the Windows app mode setting. -->
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="AppBackgroundBrush" Color="#F4F6FA" />
+                    <SolidColorBrush x:Key="AppSurfaceBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="AppSurfaceAltBrush" Color="#EEF1F6" />
+                    <SolidColorBrush x:Key="AppBorderBrush" Color="#DDE2EA" />
+                    <SolidColorBrush x:Key="AppTextBrush" Color="#111827" />
+                    <SolidColorBrush x:Key="AppMutedBrush" Color="#5B6474" />
+                    <SolidColorBrush x:Key="AppAccentBrush" Color="#2563EB" />
+                    <SolidColorBrush x:Key="AppAccentHoverBrush" Color="#1D4ED8" />
+                    <SolidColorBrush x:Key="AppAccentSoftBrush" Color="#E3ECFD" />
+                    <SolidColorBrush x:Key="AppKeepBrush" Color="#15803D" />
+                    <SolidColorBrush x:Key="AppKeepSoftBrush" Color="#DCF5E3" />
+                    <SolidColorBrush x:Key="AppRemoveBrush" Color="#DC2626" />
+                    <SolidColorBrush x:Key="AppRemoveHoverBrush" Color="#B91C1C" />
+                    <SolidColorBrush x:Key="AppRemoveSoftBrush" Color="#FDE4E4" />
+                    <SolidColorBrush x:Key="AppWarningBrush" Color="#B45309" />
+                    <SolidColorBrush x:Key="AppWarningSoftBrush" Color="#FEF0D7" />
+                    <SolidColorBrush x:Key="AppSimilarBrush" Color="#7C3AED" />
+                    <SolidColorBrush x:Key="AppSimilarSoftBrush" Color="#EEE6FD" />
+                    <SolidColorBrush x:Key="AppOverlayBrush" Color="#F5101318" />
+                    <SolidColorBrush x:Key="AppOnStatusBrush" Color="#FFFFFF" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="AppBackgroundBrush" Color="#14161B" />
+                    <SolidColorBrush x:Key="AppSurfaceBrush" Color="#1D2027" />
+                    <SolidColorBrush x:Key="AppSurfaceAltBrush" Color="#262A33" />
+                    <SolidColorBrush x:Key="AppBorderBrush" Color="#323844" />
+                    <SolidColorBrush x:Key="AppTextBrush" Color="#F3F4F6" />
+                    <SolidColorBrush x:Key="AppMutedBrush" Color="#9AA3B2" />
+                    <SolidColorBrush x:Key="AppAccentBrush" Color="#4F8CF7" />
+                    <SolidColorBrush x:Key="AppAccentHoverBrush" Color="#6B9FF9" />
+                    <SolidColorBrush x:Key="AppAccentSoftBrush" Color="#1E2B45" />
+                    <SolidColorBrush x:Key="AppKeepBrush" Color="#4ADE80" />
+                    <SolidColorBrush x:Key="AppKeepSoftBrush" Color="#183324" />
+                    <SolidColorBrush x:Key="AppRemoveBrush" Color="#F26464" />
+                    <SolidColorBrush x:Key="AppRemoveHoverBrush" Color="#F68585" />
+                    <SolidColorBrush x:Key="AppRemoveSoftBrush" Color="#3A1D1F" />
+                    <SolidColorBrush x:Key="AppWarningBrush" Color="#FBBF24" />
+                    <SolidColorBrush x:Key="AppWarningSoftBrush" Color="#3A2E14" />
+                    <SolidColorBrush x:Key="AppSimilarBrush" Color="#B191F8" />
+                    <SolidColorBrush x:Key="AppSimilarSoftBrush" Color="#2B2242" />
+                    <SolidColorBrush x:Key="AppOverlayBrush" Color="#F80B0C10" />
+                    <SolidColorBrush x:Key="AppOnStatusBrush" Color="#0B0C10" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+
     <Application.Styles>
         <FluentTheme />
+
+        <Style Selector="Window">
+            <Setter Property="Background" Value="{DynamicResource AppBackgroundBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource AppTextBrush}" />
+        </Style>
+
+        <Style Selector="TextBlock.muted">
+            <Setter Property="Foreground" Value="{DynamicResource AppMutedBrush}" />
+        </Style>
+
+        <Style Selector="TextBlock.h1">
+            <Setter Property="FontSize" Value="22" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+
+        <Style Selector="TextBlock.h2">
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+
+        <Style Selector="Border.card">
+            <Setter Property="Background" Value="{DynamicResource AppSurfaceBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="10" />
+        </Style>
+
+        <!-- Buttons -->
+        <Style Selector="Button">
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Padding" Value="14,7" />
+        </Style>
+
+        <Style Selector="Button.primary">
+            <Setter Property="Background" Value="{DynamicResource AppAccentBrush}" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AppAccentHoverBrush}" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+
+        <Style Selector="Button.danger">
+            <Setter Property="Background" Value="{DynamicResource AppRemoveBrush}" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="Button.danger:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AppRemoveHoverBrush}" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="Button.danger:disabled /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AppSurfaceAltBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource AppMutedBrush}" />
+        </Style>
+
+        <Style Selector="Button.link">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="6,3" />
+            <Setter Property="Foreground" Value="{DynamicResource AppAccentBrush}" />
+        </Style>
+        <Style Selector="Button.link:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AppAccentSoftBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource AppAccentBrush}" />
+        </Style>
+
+        <!-- Filter chips -->
+        <Style Selector="ListBox.chips">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Padding" Value="0" />
+        </Style>
+        <Style Selector="ListBox.chips ListBoxItem">
+            <Setter Property="Padding" Value="12,5" />
+            <Setter Property="Margin" Value="0,0,6,0" />
+            <Setter Property="CornerRadius" Value="14" />
+            <Setter Property="MinHeight" Value="0" />
+            <Setter Property="Background" Value="{DynamicResource AppSurfaceBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+        <Style Selector="ListBox.chips ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AppAccentSoftBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AppAccentBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource AppAccentBrush}" />
+        </Style>
+        <Style Selector="ListBox.chips ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AppAccentSoftBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource AppAccentBrush}" />
+        </Style>
+
+        <!-- Match type badges -->
+        <Style Selector="Border.badge">
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="Padding" Value="7,2" />
+            <Setter Property="Background" Value="{DynamicResource AppAccentSoftBrush}" />
+        </Style>
+        <Style Selector="Border.badge > TextBlock">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource AppAccentBrush}" />
+        </Style>
+        <Style Selector="Border.badge.similar">
+            <Setter Property="Background" Value="{DynamicResource AppSimilarSoftBrush}" />
+        </Style>
+        <Style Selector="Border.badge.similar > TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource AppSimilarBrush}" />
+        </Style>
+        <Style Selector="Border.badge.review">
+            <Setter Property="Background" Value="{DynamicResource AppWarningSoftBrush}" />
+        </Style>
+        <Style Selector="Border.badge.review > TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource AppWarningBrush}" />
+        </Style>
+
+        <!-- Photo cards: green when kept, red and faded when ticked for removal -->
+        <Style Selector="Border.photo">
+            <Setter Property="Background" Value="{DynamicResource AppSurfaceBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AppKeepBrush}" />
+            <Setter Property="BorderThickness" Value="2" />
+            <Setter Property="CornerRadius" Value="10" />
+        </Style>
+        <Style Selector="Border.photo.remove">
+            <Setter Property="BorderBrush" Value="{DynamicResource AppRemoveBrush}" />
+        </Style>
+        <Style Selector="Border.photo.remove Border.thumb">
+            <Setter Property="Opacity" Value="0.45" />
+        </Style>
+        <Style Selector="Border.pill">
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="Padding" Value="7,2" />
+            <Setter Property="Background" Value="{DynamicResource AppKeepBrush}" />
+        </Style>
+        <Style Selector="Border.pill TextBlock">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Foreground" Value="{DynamicResource AppOnStatusBrush}" />
+        </Style>
+        <Style Selector="Border.pill.remove">
+            <Setter Property="Background" Value="{DynamicResource AppRemoveBrush}" />
+        </Style>
+
+        <!-- Large preview: always dark, like a photo viewer -->
+        <Style Selector="Grid.overlay Button, Grid.overlay ToggleButton">
+            <Setter Property="Background" Value="#2C313B" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="BorderBrush" Value="#3C4350" />
+        </Style>
+        <Style Selector="Grid.overlay Button:pointerover /template/ ContentPresenter#PART_ContentPresenter, Grid.overlay ToggleButton:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#3A404C" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="Grid.overlay ToggleButton:checked /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#DC2626" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+
+        <Style Selector="TextBlock.best">
+            <Setter Property="Foreground" Value="{DynamicResource AppAccentBrush}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+
+        <!-- Drop zone highlight while a folder is dragged over the window -->
+        <Style Selector="Border.dropzone">
+            <Setter Property="Background" Value="{DynamicResource AppSurfaceBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}" />
+            <Setter Property="BorderThickness" Value="2" />
+            <Setter Property="CornerRadius" Value="16" />
+        </Style>
+        <Style Selector="Border.dropzone.dragover">
+            <Setter Property="Background" Value="{DynamicResource AppAccentSoftBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AppAccentBrush}" />
+        </Style>
     </Application.Styles>
 </Application>
