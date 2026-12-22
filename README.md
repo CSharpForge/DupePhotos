@@ -1,4 +1,4 @@
-# DupePhotos
+# CSharpForge DupePhotos
 
 DupePhotos is an Avalonia desktop app for finding duplicate images in a selected folder and safely moving selected duplicates to the operating system trash or recycle bin when available.
 
@@ -25,7 +25,7 @@ Tagging a commit with `vX.Y.Z` (e.g. `v0.1.0`) and pushing the tag triggers the
 [Release workflow](.github/workflows/release.yml), which runs the test suite,
 publishes self-contained single-file builds for Windows, Linux, and macOS
 (x64 and arm64), and attaches them to a GitHub release. Prebuilt downloads are
-available on the [Releases page](https://github.com/AbdullahAlatyyat/DupePhotos/releases).
+available on the [Releases page](../../releases).
 
 ## Microsoft Store
 
@@ -56,8 +56,7 @@ The package isn't signed here: the Store signs MSIX packages itself.
    - `STORE_PUBLISHER`: Package/Identity/Publisher (starts with `CN=`)
    - `STORE_PUBLISHER_DISPLAY_NAME`: Package/Properties/PublisherDisplayName
    - `STORE_DISPLAY_NAME`: the app name you reserved in Partner Center
-   - `STORE_ARCH` (optional): `x64` by default; set it to match your current Store package if
-     that one is `x86` or `neutral`
+   - `STORE_ARCH` (optional): `x64` by default. More than one, separated by commas, makes a bundle
 4. **Turn on GitHub Actions** for this repository if it's off.
 
 Microsoft only lets an app be updated this way once it's live in the Store. For a brand-new app,
@@ -103,6 +102,10 @@ To omit debug symbol files from the publish folder:
 ```bash
 dotnet publish src/DupePhotos.App/DupePhotos.App.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -p:DebugSymbols=false -o artifacts/publish/win-x64
 ```
+
+## Privacy
+
+The app works entirely on your PC and sends nothing over the internet. See the [privacy policy](PRIVACY.md).
 
 ## License
 

@@ -88,14 +88,14 @@ jobs:
             -Publisher $env:STORE_PUBLISHER `
             -PublisherDisplayName $env:STORE_PUBLISHER_DISPLAY_NAME `
             -DisplayName $env:STORE_DISPLAY_NAME `
-            -Arch $env:STORE_ARCH `
-            -OutFile "store-out/DupePhotos-$($env:MSIX_VERSION).msix"
+            -Arch ($env:STORE_ARCH -split ',') `
+            -OutFile "store-out/DupePhotos-$($env:MSIX_VERSION)"
 
       - name: Keep the package
         uses: actions/upload-artifact@v4
         with:
           name: DupePhotos-msix-${{ steps.version.outputs.msix }}
-          path: store-out/*.msix
+          path: store-out/*.msix*
 
       - name: Setup Microsoft Store Developer CLI
         if: vars.STORE_PRODUCT_ID != ''
