@@ -1,5 +1,6 @@
 namespace DupePhotos.Core;
 
+/// <summary>How sure a match is, from the surest to the least sure. Grouping relies on this order.</summary>
 public enum DuplicateMatchKind
 {
     ExactDuplicate,

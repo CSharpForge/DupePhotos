@@ -106,8 +106,6 @@ public sealed class DuplicateDetector(IImageScanner scanner, IImageHasher hasher
 
     private static DuplicateGroup ToDuplicateGroup(string id, MatchComponent component, IReadOnlyList<ImageAnalysis> images)
     {
-        var strongestKind = component.StrongestKind;
-        var confidence = component.Confidence;
         var keepPath = component.Indexes
             .Select(index => images[index])
             .OrderByDescending(image => image.Width * image.Height)
@@ -129,7 +127,7 @@ public sealed class DuplicateDetector(IImageScanner scanner, IImageHasher hasher
                 image.Path == keepPath))
             .ToList();
 
-        return new DuplicateGroup(id, strongestKind, confidence, items);
+        return new DuplicateGroup(id, component.Kind, component.Confidence, items);
     }
 
     private static int HammingDistance(ulong left, ulong right)
@@ -247,91 +245,56 @@ public sealed class DuplicateDetector(IImageScanner scanner, IImageHasher hasher
         public static VerificationComparison Mismatch { get; } = new(double.MaxValue, double.MaxValue, double.MinValue);
     }
 
+    /// <summary>
+    /// Joins matching images into groups. A group is only as sure as the weakest match that is
+    /// needed to hold it together, so one exact copy can't vouch for a photo that only looks alike.
+    /// </summary>
     private sealed class MatchGraph(int count)
     {
-        private readonly int[] _parents = Enumerable.Range(0, count).ToArray();
-        private readonly Dictionary<int, DuplicateMatchKind> _strongestKinds = [];
-        private readonly Dictionary<int, double> _confidences = [];
+        private readonly List<Match> _matches = [];
 
-        public void Connect(int left, int right, DuplicateMatchKind kind, double confidence)
-        {
-            var root = Union(left, right);
-
-            if (!_strongestKinds.TryGetValue(root, out var existing) || kind < existing)
-            {
-                _strongestKinds[root] = kind;
-            }
-
-            _confidences[root] = Math.Max(_confidences.GetValueOrDefault(root), confidence);
-        }
+        public void Connect(int left, int right, DuplicateMatchKind kind, double confidence) =>
+            _matches.Add(new Match(left, right, kind, confidence));
 
         public IEnumerable<MatchComponent> Components()
         {
-            var components = new Dictionary<int, List<int>>();
-            for (var i = 0; i < _parents.Length; i++)
+            var groups = Enumerable.Range(0, count)
+                .Select(index => new MatchComponent([index], DuplicateMatchKind.ExactDuplicate, 1.0))
+                .ToArray();
+
+            // Strongest first: a weak match only counts when nothing better already joins the two.
+            foreach (var match in _matches.OrderBy(match => match.Kind))
             {
-                var root = Find(i);
-                if (!components.TryGetValue(root, out var indexes))
+                var left = groups[match.Left];
+                var right = groups[match.Right];
+                if (ReferenceEquals(left, right))
                 {
-                    indexes = [];
-                    components[root] = indexes;
+                    continue;
                 }
 
-                indexes.Add(i);
+                var joined = new MatchComponent(
+                    [.. left.Indexes, .. right.Indexes],
+                    Weakest(match.Kind, Weakest(left.Kind, right.Kind)),
+                    Math.Min(match.Confidence, Math.Min(left.Confidence, right.Confidence)));
+
+                foreach (var index in joined.Indexes)
+                {
+                    groups[index] = joined;
+                }
             }
 
-            foreach (var (root, indexes) in components)
-            {
-                yield return new MatchComponent(
-                    indexes,
-                    _strongestKinds.GetValueOrDefault(root, DuplicateMatchKind.NeedsReview),
-                    _confidences.GetValueOrDefault(root));
-            }
+            return groups.Distinct(ReferenceEqualityComparer.Instance).Cast<MatchComponent>();
         }
 
-        private int Union(int left, int right)
-        {
-            var leftRoot = Find(left);
-            var rightRoot = Find(right);
+        // The kinds are declared from the surest to the least sure.
+        private static DuplicateMatchKind Weakest(DuplicateMatchKind left, DuplicateMatchKind right) =>
+            left > right ? left : right;
 
-            if (leftRoot == rightRoot)
-            {
-                return leftRoot;
-            }
-
-            _parents[rightRoot] = leftRoot;
-            MergeMetadata(leftRoot, rightRoot);
-            return leftRoot;
-        }
-
-        private int Find(int index)
-        {
-            if (_parents[index] == index)
-            {
-                return index;
-            }
-
-            _parents[index] = Find(_parents[index]);
-            return _parents[index];
-        }
-
-        private void MergeMetadata(int root, int oldRoot)
-        {
-            if (_strongestKinds.TryGetValue(oldRoot, out var oldKind)
-                && (!_strongestKinds.TryGetValue(root, out var kind) || oldKind < kind))
-            {
-                _strongestKinds[root] = oldKind;
-            }
-
-            if (_confidences.TryGetValue(oldRoot, out var oldConfidence))
-            {
-                _confidences[root] = Math.Max(_confidences.GetValueOrDefault(root), oldConfidence);
-            }
-        }
+        private readonly record struct Match(int Left, int Right, DuplicateMatchKind Kind, double Confidence);
     }
 
     private sealed record MatchComponent(
         IReadOnlyList<int> Indexes,
-        DuplicateMatchKind StrongestKind,
+        DuplicateMatchKind Kind,
         double Confidence);
 }

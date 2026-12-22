@@ -176,6 +176,81 @@ public sealed class DuplicateDetectorTests
         Assert.Empty(groups);
     }
 
+    [Fact]
+    public async Task FindDuplicatesAsync_DoesNotCallAGroupExactWhenItIncludesAResizedCopy()
+    {
+        using var workspace = new TempWorkspace();
+        var original = Path.Combine(workspace.Path, "gradient.png");
+        var copy = Path.Combine(workspace.Path, "gradient-copy.png");
+        var resized = Path.Combine(workspace.Path, "gradient-small.jpg");
+
+        await SaveGradientAsync(original, 96, 96);
+        File.Copy(original, copy);
+
+        using (var image = await Image.LoadAsync<Rgba32>(original))
+        {
+            image.Mutate(context => context.Resize(80, 80));
+            await image.SaveAsJpegAsync(resized);
+        }
+
+        var detector = DupePhotosCoreServiceFactory.CreateDuplicateDetector();
+
+        var groups = await detector.FindDuplicatesAsync(workspace.Path);
+
+        var group = Assert.Single(groups);
+        Assert.Equal(3, group.Items.Count);
+        Assert.True(group.MatchKind is DuplicateMatchKind.LikelyVisualDuplicate or DuplicateMatchKind.NeedsReview);
+        Assert.True(group.Confidence < 0.99);
+    }
+
+    [Fact]
+    public async Task FindDuplicatesAsync_NeedsReviewWhenAnExactPairIsJoinedByAPhotoThatOnlyMightMatch()
+    {
+        // The two exact copies and the third photo only just look alike, so the group must be reviewed.
+        var groups = await FindInAnalysesAsync(
+            Analysis("a.png", "same", averageHash: 0),
+            Analysis("b.png", "same", averageHash: 0),
+            Analysis("c.png", "other", averageHash: 0b111111));
+
+        var group = Assert.Single(groups);
+        Assert.Equal(3, group.Items.Count);
+        Assert.Equal(DuplicateMatchKind.NeedsReview, group.MatchKind);
+        Assert.Equal(0.75, group.Confidence);
+    }
+
+    [Fact]
+    public async Task FindDuplicatesAsync_IgnoresAWeakLinkBetweenPhotosThatAreAlsoLinkedStrongly()
+    {
+        // a and c only might match each other, but both clearly match b.
+        var groups = await FindInAnalysesAsync(
+            Analysis("a.png", "one", averageHash: 0),
+            Analysis("b.png", "two", averageHash: 0b111),
+            Analysis("c.png", "three", averageHash: 0b111111));
+
+        var group = Assert.Single(groups);
+        Assert.Equal(3, group.Items.Count);
+        Assert.Equal(DuplicateMatchKind.LikelyVisualDuplicate, group.MatchKind);
+    }
+
+    private static Task<IReadOnlyList<DuplicateGroup>> FindInAnalysesAsync(params ImageAnalysis[] analyses)
+    {
+        var fake = new FakeImages(analyses);
+        return new DuplicateDetector(fake, fake).FindDuplicatesAsync("/photos");
+    }
+
+    private static ImageAnalysis Analysis(string path, string content, ulong averageHash) => new(
+        path, 1000, DateTimeOffset.UnixEpoch, 100, 100, content, content,
+        0, 0, averageHash, 100, 100, 100, [10, 80, 160, 240]);
+
+    private sealed class FakeImages(IReadOnlyList<ImageAnalysis> analyses) : IImageScanner, IImageHasher
+    {
+        public IReadOnlyList<ImageFileCandidate> EnumerateImages(string folderPath, bool recursive = true) =>
+            analyses.Select(a => new ImageFileCandidate(a.Path, a.SizeBytes, a.ModifiedAt)).ToList();
+
+        public Task<ImageAnalysis> AnalyzeAsync(ImageFileCandidate file, CancellationToken cancellationToken = default) =>
+            Task.FromResult(analyses.Single(a => a.Path == file.Path));
+    }
+
     private static async Task SaveSolidImageAsync(string path, Color color)
     {
         using var image = new Image<Rgba32>(32, 32, color);
