@@ -80,7 +80,9 @@ public sealed class ProcessCommandRunner : ICommandRunner
 public sealed class RecycleBinService : IRecycleBinService, IFileRemovalPreview
 {
     private const int FoDelete = 0x0003;
+    private const ushort FofNoConfirmation = 0x0010;
     private const ushort FofAllowUndo = 0x0040;
+    private const ushort FofWantNukeWarning = 0x4000;
 
     private readonly IPlatformEnvironment _platform;
     private readonly ICommandRunner _commands;
@@ -161,13 +163,20 @@ public sealed class RecycleBinService : IRecycleBinService, IFileRemovalPreview
             {
                 wFunc = FoDelete,
                 pFrom = from,
-                fFlags = FofAllowUndo
+                // DupePhotos asks for confirmation itself, so Windows shouldn't ask a second time.
+                // Windows still warns if a file is too big for the Recycle Bin and would be deleted for good.
+                fFlags = FofAllowUndo | FofNoConfirmation | FofWantNukeWarning
             };
 
             var result = SHFileOperation(ref operation);
             if (result != 0)
             {
-                throw new InvalidOperationException($"Could not move file(s) to the Recycle Bin. Shell error code: {result}.");
+                throw new InvalidOperationException($"Windows couldn't move the files to the Recycle Bin (error {result}). A file may be open in another app.");
+            }
+
+            if (operation.fAnyOperationsAborted)
+            {
+                throw new InvalidOperationException("Moving to the Recycle Bin was stopped before it finished.");
             }
         }, cancellationToken);
     }
