@@ -47,3 +47,6 @@ coverage/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Microsoft Store package output
+store-out/
