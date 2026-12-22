@@ -30,17 +30,18 @@ The scanner uses a staged local-only pipeline:
 
 ## Releases
 
-Tagging a commit with `vX.Y.Z` (e.g. `v0.1.0`) and pushing the tag triggers the
-[Release workflow](.github/workflows/release.yml), which runs the test suite,
-publishes self-contained single-file builds for Windows, Linux, and macOS
-(x64 and arm64), and attaches them to a GitHub release. Prebuilt downloads are
-available on the [Releases page](../../releases).
+Releases make themselves. Every push to `main` that changes the app (not just documents or
+workflows) is built and tested, gets the next version number (`1.0.0` becomes `1.0.1`) and is published on
+the [Releases](../../releases) page for Windows, Linux and macOS (x64
+and arm64) by `.github/workflows/release.yml`. If something fails,
+nothing is released. For a bigger step (`1.1.0` or `2.0.0`), run the Release workflow by hand from
+the Actions tab and pick `minor` or `major`.
 
 ## Microsoft Store
 
 `.github/workflows/store.yml` packages the app as an MSIX and sends it to the Microsoft Store
 with Microsoft's [Store Developer CLI](https://learn.microsoft.com/windows/apps/publish/msstore-dev-cli/github-actions).
-Pushing a version tag (`v1.2.3`) publishes version `1.2.3.0` and sends it for certification.
+Every new release is packaged (`1.2.3` as `1.2.3.0`) and sent for certification.
 You can also run it by hand from the Actions tab, which by default leaves the submission as a
 draft in Partner Center. It does nothing until `STORE_IDENTITY_NAME` is set, and with the identity
 variables set but no `STORE_PRODUCT_ID` it only builds the package and keeps it on the run's page.

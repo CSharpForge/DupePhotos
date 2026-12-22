@@ -2,8 +2,8 @@ name: Publish to Microsoft Store
 
 # Builds an MSIX package and sends it to the Microsoft Store as a new submission.
 #
-# - Pushing a version tag (v1.2.3) packages version 1.2.3.0 and submits it for
-#   certification, alongside the GitHub release that release.yml makes.
+# - release.yml calls it for every new version: 1.2.3 is packaged as 1.2.3.0 and submitted
+#   for certification, alongside the GitHub release.
 # - Running it by hand (Actions > Publish to Microsoft Store > Run workflow) lets you
 #   pick the version and, by default, leaves the submission as a draft in Partner
 #   Center so you can check it there before sending it.
@@ -14,9 +14,14 @@ name: Publish to Microsoft Store
 # One-time setup is in the "Microsoft Store" section of the README.
 
 on:
-  push:
-    tags:
-      - 'v*.*.*'
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        required: true
+      commit:
+        type: boolean
+        default: false
   workflow_dispatch:
     inputs:
       version:
@@ -51,24 +56,26 @@ jobs:
       - name: Test
         run: dotnet test
 
-      - name: Build (Release, win-x64)
-        run: >
-          dotnet publish src/DupePhotos.App/DupePhotos.App.csproj
-          -c Release -r win-x64 --self-contained true
-          -p:DebugType=None -p:DebugSymbols=false
-          -o artifacts/store/win-x64
-
       - name: Work out the package version
         id: version
         shell: pwsh
         env:
           INPUT_VERSION: ${{ inputs.version }}
         run: |
-          $raw = if ($env:GITHUB_EVENT_NAME -eq 'workflow_dispatch') { $env:INPUT_VERSION } else { $env:GITHUB_REF_NAME }
+          $raw = $env:INPUT_VERSION
           $v = $raw.Trim().TrimStart('v', 'V')
           if ($v -notmatch '^\d+\.\d+\.\d+$') { throw "'$raw' is not a version like 1.2.3" }
+          "version=$v" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
           "msix=$v.0" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
           Write-Host "Package version: $v.0"
+
+      - name: Build (Release, win-x64)
+        run: >
+          dotnet publish src/DupePhotos.App/DupePhotos.App.csproj
+          -c Release -r win-x64 --self-contained true
+          -p:DebugType=None -p:DebugSymbols=false
+          -p:Version=${{ steps.version.outputs.version }}
+          -o artifacts/store/win-x64
 
       - name: Build MSIX package
         id: pack
@@ -119,7 +126,7 @@ jobs:
         env:
           PRODUCT_ID: ${{ vars.STORE_PRODUCT_ID }}
           MSIX: ${{ steps.pack.outputs.msix }}
-          COMMIT: ${{ github.event_name == 'push' || inputs.commit }}
+          COMMIT: ${{ inputs.commit }}
         run: |
           $publishArgs = @($env:MSIX, '--appId', $env:PRODUCT_ID, '--verbose')
           if ($env:COMMIT -ne 'true') {

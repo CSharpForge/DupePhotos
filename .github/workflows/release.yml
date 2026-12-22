@@ -1,19 +1,68 @@
 name: Release
 
+# Every push to main that changes the app is released by itself: the tests and builds have to pass, then the
+# next version number is taken (1.0.0 -> 1.0.1), and the GitHub release and the Microsoft Store
+# package are made from the same commit. Changes to documents or workflows alone release nothing.
+#
+# For a bigger step (1.1.0 or 2.0.0), run it by hand: Actions > Release > Run workflow.
+
 on:
   push:
-    tags:
-      - "v*.*.*"
+    branches: [main]
+    paths-ignore:
+      - '**/*.md'
+      - 'LICENSE'
+      - '.github/**'
+      - 'store/screenshots/**'
+      - 'tests/**'
   workflow_dispatch:
     inputs:
-      tag:
-        description: "Tag to release (e.g. v0.1.0)"
-        required: true
+      bump:
+        description: 'Which part of the version goes up'
+        type: choice
+        options: [patch, minor, major]
+        default: patch
 
 permissions:
-  contents: write
+  contents: read
+
+# One release at a time, so two pushes never take the same number.
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
+  version:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.next.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Work out the next version
+        id: next
+        env:
+          BUMP: ${{ inputs.bump || 'patch' }}
+        run: |
+          set -euo pipefail
+          released="$(git tag --points-at HEAD | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' || true)"
+          if [ -n "$released" ]; then
+            echo "::error::This commit is already released as $released"; exit 1
+          fi
+          last="$(git tag | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1 || true)"
+          IFS=. read -r major minor patch <<< "${last#v}"
+          major="${major:-0}"; minor="${minor:-0}"; patch="${patch:-0}"
+          case "$BUMP" in
+            major) next="$((major + 1)).0.0" ;;
+            minor) next="$major.$((minor + 1)).0" ;;
+            *) next="$major.$minor.$((patch + 1))" ;;
+          esac
+          echo "version=$next" >> "$GITHUB_OUTPUT"
+          echo "Releasing $next (last release: ${last:-none})" >> "$GITHUB_STEP_SUMMARY"
+
   test:
     runs-on: ubuntu-latest
     steps:
@@ -24,7 +73,7 @@ jobs:
       - run: dotnet test
 
   build:
-    needs: test
+    needs: [version, test]
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -40,6 +89,7 @@ jobs:
           -c Release -r ${{ matrix.rid }} --self-contained true
           -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
           -p:DebugType=None -p:DebugSymbols=false
+          -p:Version=${{ needs.version.outputs.version }}
           -o artifacts/publish/${{ matrix.rid }}
       - name: Package archive
         working-directory: artifacts/publish/${{ matrix.rid }}
@@ -50,8 +100,10 @@ jobs:
           path: DupePhotos-${{ matrix.rid }}.zip
 
   release:
-    needs: build
+    needs: [version, build]
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -60,7 +112,17 @@ jobs:
       - name: Create GitHub release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ inputs.tag || github.ref_name }}
+          tag_name: v${{ needs.version.outputs.version }}
+          target_commitish: ${{ github.sha }}
           files: artifacts/*.zip
+          fail_on_unmatched_files: true
           generate_release_notes: true
           draft: false
+
+  store:
+    needs: [version, release]
+    uses: ./.github/workflows/store.yml
+    with:
+      version: ${{ needs.version.outputs.version }}
+      commit: true
+    secrets: inherit
