@@ -1,8 +1,8 @@
-# Privacy policy: CSharpForge DupePhotos
+# Privacy policy: CSharpForge Duplicate Photo Finder
 
 Last updated: 22 December 2026
 
-CSharpForge DupePhotos does not collect, store or share any personal information. It has no accounts, ads,
+CSharpForge Duplicate Photo Finder does not collect, store or share any personal information. It has no accounts, ads,
 analytics or tracking, and it does not connect to the internet.
 
 The app reads the images in the folder you choose to find duplicates. It moves files to the Recycle

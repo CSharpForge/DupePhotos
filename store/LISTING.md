@@ -1,11 +1,11 @@
-# Store listing draft: CSharpForge DupePhotos
+# Store listing draft: CSharpForge Duplicate Photo Finder
 
 Draft for Partner Center, English (United States). Nothing here has been submitted. Each box is one field, ready to paste.
 
 ## Product name
 
 ```text
-CSharpForge DupePhotos
+CSharpForge Duplicate Photo Finder
 ```
 
 Suggested category: Photo & video (or Utilities & tools)
@@ -21,7 +21,7 @@ Find duplicate photos in a folder, compare the copies side by side, and move the
 ```text
 Clear out duplicate photos without worrying about losing the good ones.
 
-Choose a folder and CSharpForge DupePhotos looks for photos you have more than once. It finds exact copies, and also the same photo saved again at another size or quality. Each set of copies is shown side by side, so you can see what you're keeping.
+Choose a folder and CSharpForge Duplicate Photo Finder looks for photos you have more than once. It finds exact copies, and also the same photo saved again at another size or quality. Each set of copies is shown side by side, so you can see what you're keeping.
 
 DECIDE WITH CONFIDENCE
 In every group, the highest resolution, the biggest file and the oldest copy are marked, and one copy is suggested to keep. Click any photo to see it larger. Pick the copy you want with Keep this one, or let Auto select duplicates tick the extras for you.

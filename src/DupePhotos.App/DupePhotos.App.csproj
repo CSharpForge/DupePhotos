@@ -8,8 +8,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <ApplicationIcon>Assets/DupePhotos.ico</ApplicationIcon>
     <Version>1.0.0</Version>
-    <Product>CSharpForge DupePhotos</Product>
-    <AssemblyTitle>CSharpForge DupePhotos</AssemblyTitle>
+    <Product>CSharpForge Duplicate Photo Finder</Product>
+    <AssemblyTitle>CSharpForge Duplicate Photo Finder</AssemblyTitle>
     <Company>CSharpForge</Company>
     <Copyright>Copyright © 2026 CSharpForge</Copyright>
   </PropertyGroup>
