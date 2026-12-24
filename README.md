@@ -1,6 +1,6 @@
-# CSharpForge DupePhotos
+# CSharpForge Duplicate Photo Finder
 
-DupePhotos is an Avalonia desktop app for finding duplicate images in a selected folder and safely moving selected duplicates to the operating system trash or recycle bin when available.
+Duplicate Photo Finder is an Avalonia desktop app for finding duplicate images in a selected folder and safely moving selected duplicates to the operating system trash or recycle bin when available.
 
 ## Projects
 
@@ -9,12 +9,12 @@ DupePhotos is an Avalonia desktop app for finding duplicate images in a selected
 - `tests/DupePhotos.App.Tests`: app ViewModel and file-removal service tests.
 - `tests/DupePhotos.Core.Tests`: unit tests for scanning and duplicate detection.
 
-## Using DupePhotos
+## Using Duplicate Photo Finder
 
 1. Drop a folder on the window, or press **Choose folder…** (Ctrl+O). Untick **Include subfolders** to scan only that folder.
 2. Each group shows its copies side by side. Green cards are kept, red cards are ticked for removal. The highest resolution, biggest file and oldest copy are marked.
 3. Use **Keep this one** on a card, or **Auto select duplicates** to keep the suggested copy in every group. Groups that only might match ("Review") are never auto selected.
-4. Click a photo to see it larger, then **Move to Recycle Bin** (Delete). DupePhotos won't remove every copy of a photo, and you confirm before anything is moved.
+4. Click a photo to see it larger, then **Move to Recycle Bin** (Delete). Duplicate Photo Finder won't remove every copy of a photo, and you confirm before anything is moved.
 
 Keyboard: Ctrl+O choose folder, F5 rescan, Delete move ticked files to the Recycle Bin, Esc close the preview or cancel a scan.
 

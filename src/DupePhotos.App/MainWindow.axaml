@@ -2,7 +2,7 @@
     x:Class="DupePhotos.App.MainWindow"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    Title="CSharpForge DupePhotos"
+    Title="CSharpForge Duplicate Photo Finder"
     Icon="/Assets/DupePhotos.ico"
     x:CompileBindings="False"
     Width="1120"
@@ -31,7 +31,7 @@
                     </Panel>
 
                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
-                        <TextBlock Text="DupePhotos" Classes="h1" FontSize="18" />
+                        <TextBlock Text="Duplicate Photo Finder" Classes="h1" FontSize="18" />
                         <TextBlock Classes="muted" FontSize="12" TextTrimming="CharacterEllipsis" IsVisible="{Binding HasFolder}" Text="{Binding SelectedFolder}" ToolTip.Tip="{Binding SelectedFolder}" />
                         <TextBlock Classes="muted" FontSize="12" IsVisible="{Binding !HasFolder}" Text="Find and remove duplicate photos" />
                     </StackPanel>
